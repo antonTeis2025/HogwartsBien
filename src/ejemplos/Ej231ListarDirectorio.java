@@ -4,7 +4,7 @@ import java.io.IOException;
 import java.nio.file.*;
 import java.util.Scanner;
 
-public class Ej24ListarDirectorio {
+public class Ej231ListarDirectorio {
     public static void main(String[] args) {
         Scanner sc = new Scanner(System.in);
         String nombre = sc.nextLine();
