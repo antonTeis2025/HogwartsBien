@@ -1,6 +1,15 @@
 package streams;
 
 import streams.models.Continent;
+import streams.models.Country;
+
+import java.util.*;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicLong;
+import java.util.function.BiConsumer;
+import java.util.function.BiFunction;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 import static streams.models.Countries.WORLD_COUNTRIES;
 
@@ -21,25 +30,113 @@ public class Main {
         /* 2. La lista de países europeos ordenada según el orden natural. */
         WORLD_COUNTRIES.stream().
                 filter(country -> country.getContinent().equals(Continent.EUROPE)).
-                sorted().
                 forEach(System.out::println);
 
         /* 3. Lista de países de América ordenados por el nombre del país. */
-        /* 4. Lista de países de Europa ordenados de mayor a menor superficie. */
+        WORLD_COUNTRIES.stream().
+                filter(country -> country.getContinent().equals(Continent.AMERICAS)).
+                sorted().
+                forEach(System.out::println);
+        /* 4. Lista de países de Europa ordenados de mayor a menor superficie. */      // INTERESANTE
+        // Comparator<Country> comparator = Comparator.comparing()
+
         /* 5. Lista de nombres de todos los países ordenada alfabéticamente. */
+        WORLD_COUNTRIES.stream().
+                sorted(Comparator.comparing(Country::getName)).
+                forEach(System.out::println);
+        ;
         /* 6. Mapa de nombres países (lista) clasificados por continente. */
+        Map<Continent, List<Country>> paisesXContinente = WORLD_COUNTRIES.stream().
+                collect(Collectors.groupingBy(Country::getContinent));
+        paisesXContinente.forEach(((continent, countries) ->
+                System.out.println("Contiente: " + continent + ": " + countries)));
+
         /* 7. Lista de países cuya superficie es conocida. */
+        System.out.println("Paises con superficie conocida");
+        WORLD_COUNTRIES.stream()
+                .filter(country -> country.getSurface()
+                .isPresent())
+                .forEach(System.out::println);
         /* 8. Lista de países cuya superficie no es conocida. */
+        System.out.println("---- Paises sin superficie conocida -----");
+        WORLD_COUNTRIES.stream()
+                .filter(country -> country.getSurface().isEmpty())
+                .forEach(System.out::println);
         /* 9. Lista de países que no están en Europa. */
+        System.out.println("---- Paises q no son de europa -----");
+
+        WORLD_COUNTRIES.stream()
+                .filter(country -> !country.getContinent().equals(Continent.EUROPE))
+                .forEach(System.out::println);
         /* 10. Lista de países ordenados de manera natural. */
+        System.out.println("---- Paises lista natural -----");
+
+        List<Country> listaPaisesNatural = WORLD_COUNTRIES.stream().toList();
+        for (Country c: listaPaisesNatural) {
+            System.out.println(c);
+        }
         /* 11. El país más poblado del mundo. */
+        System.out.println("---- Pais mas poblado -----");
+        Optional<Country> masPoblado = WORLD_COUNTRIES.stream()
+                .max(Comparator.comparing(Country::getPopulation));
+        System.out.println(masPoblado);
         /* 12. El país menos poblado del mundo. */
+        System.out.println("---- Pais menos poblado -----");
+        Optional<Country> menosPoblado = WORLD_COUNTRIES.stream()
+                .min(Comparator.comparing(Country::getPopulation));
+        System.out.println(menosPoblado);
         /* 13. El país que más y el país que menos habitantes tiene del mundo. */
+
         /* 14. Los países con mas y con menos población de cada continente. */
+        System.out.println("---- Paises con mas y menos poblacion de cada pais -----");
+
+        for (Continent c: Continent.values()) {
+            System.out.println(c + ": ");
+            Optional<Country> masP = WORLD_COUNTRIES.stream()
+                    .filter(country -> country.getContinent().equals(c))
+                    .max(Comparator.comparing(Country::getPopulation));
+            Optional<Country> menosP = WORLD_COUNTRIES.stream()
+                    .filter(country -> country.getContinent().equals(c))
+                    .min(Comparator.comparing(Country::getPopulation));
+            System.out.println("    Pais mas poblado: " + masP
+                              + "\n    Menos poblado: " + menosP);
+        }
         /* 15. La población mundial como suma de la población de todos los países. */
+        System.out.println("---- Poblacion mundial ----");
+        AtomicLong poblacionMundial = new AtomicLong();
+        WORLD_COUNTRIES.stream()
+                .forEach(country -> poblacionMundial.addAndGet(country.getPopulation()));
+        System.out.println(poblacionMundial + " habitantes");
         /* 16. La población total de Europa. */
+        System.out.println("---- Poblacion Europa ----");
+        AtomicLong poblacionEuropa = new AtomicLong();
+        WORLD_COUNTRIES.stream()
+                .filter(country -> country.getContinent().equals(Continent.EUROPE))
+                .forEach(country -> poblacionEuropa.addAndGet(country.getPopulation()));
+        System.out.println(poblacionEuropa + " habitantes");
         /* 17. La población de cada continente. */
+        System.out.println("---- Poblacion cada continente -----");
+
+        for (Continent c: Continent.values()) {
+            System.out.print(c + ": ");
+            AtomicLong poblacionContinente = new AtomicLong();
+            WORLD_COUNTRIES.stream()
+                    .filter(country -> country.getContinent().equals(c))
+                    .forEach(country -> poblacionContinente.addAndGet(country.getPopulation()));
+            System.out.println(poblacionContinente);
+        }
         /* 18. La población de cada continente ordenada de mayor a menor. */
+
+        System.out.println("---- Poblacion cada continente ordenada -----");
+         // Map<Continent, AtomicLong> mapaContinentePoblacion = new Map<Continent, AtomicLong>(); // hacer long
+        for (Continent c: Continent.values()) {
+            System.out.print(c + ": ");
+            AtomicLong poblacionContinente = new AtomicLong();
+            WORLD_COUNTRIES.stream()
+                    .filter(country -> country.getContinent().equals(c))
+                    .forEach(country -> poblacionContinente.addAndGet(country.getPopulation()));
+            System.out.println(poblacionContinente);
+        }
         /* 19. El porcentaje de población que vive en cada continente ordenado de mayor a menor. */
         /* 20. Los cinco países con mayor población. */
         /* 21. La suma de la población de los tres países más poblados del mundo. */

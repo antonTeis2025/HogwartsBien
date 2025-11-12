@@ -22,7 +22,6 @@ public class Countries {
     public static Country PORTUGAL = Country.builder("POR")
             .setName("Portugal")
             .setRegion(Region.SOUTHERN_EUROPE)
-            .setSurface(92_226)
             .setPopulation(10_247_605)
             .setCapital("Lisboa", 537_616L)
             .build();
